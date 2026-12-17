@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "RepoLens",
-  "version": "3.2.1",
+  "version": "3.3.0",
   "description": "Click any repo. Get a straight answer on whether to use it.",
   "homepage_url": "https://new1direction.github.io/RepoLens/",
   "content_security_policy": { "extension_pages": "script-src 'self'; object-src 'self'" },
@@ -13,6 +13,7 @@
     "https://pypi.org/*",
     "https://api.github.com/*",
     "https://registry.npmjs.org/*",
+    "https://repo.ing/*",
     "https://api.anthropic.com/*",
     "https://console.anthropic.com/*",
     "https://generativelanguage.googleapis.com/*",

@@ -7,6 +7,11 @@ This project follows [Semantic Versioning](https://semver.org/) and groups chang
 by theme. Dates are when the release landed on `main`. 1.1.0 through 1.6.0 shipped
 the same day, as a rapid burst of improvements, so they share a date.
 
+## [3.3.0] — 2026-12-17 · _repo.ing fees on GitHub_
+
+- **repo.ing builder fees on GitHub repo pages.** When a repo has builder fees waiting on repo.ing, a strip under the repo header shows the amount in USD and SOL, with links to its repo.ing market and claim page. RepoLens fetches repo.ing's public waiting list at most every 10 minutes, without cookies, and matches the repo locally, so repo.ing never learns which repo you are viewing. Hide it per repo with ×, or turn it off in Options → repo.ing. An optional "Launch a market" link for repos with no fees is off by default.
+- Add the `https://repo.ing/*` host permission, with its store justification and privacy-policy entry.
+
 ## [3.2.1] — 2026-10-14 · _Store submission kit_
 
 - Require HTTPS for custom AI endpoints; remove optional access to arbitrary HTTP hosts. Provider requests reject redirects so credentials and prompts cannot be redirected to an unapproved origin. Local Ollama remains available through its dedicated provider.

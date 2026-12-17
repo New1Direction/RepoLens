@@ -134,6 +134,22 @@ sktpgInput.addEventListener('change', () => {
   chrome.storage.local.set({ sktpgEnabled: sktpgInput.checked });
 });
 
+// ─── repo.ing strip on GitHub repo pages ─────────────────────────────────────
+const repoingStripInput = document.getElementById('repoingStrip');
+const repoingLaunchInput = document.getElementById('repoingLaunchLink');
+chrome.storage.local.get(['repoingStrip', 'repoingLaunchLink'], ({ repoingStrip, repoingLaunchLink }) => {
+  repoingStripInput.checked = repoingStrip !== false; // default ON
+  repoingLaunchInput.checked = repoingLaunchLink === true; // default OFF
+  repoingLaunchInput.disabled = !repoingStripInput.checked;
+});
+repoingStripInput.addEventListener('change', () => {
+  repoingLaunchInput.disabled = !repoingStripInput.checked;
+  chrome.storage.local.set({ repoingStrip: repoingStripInput.checked });
+});
+repoingLaunchInput.addEventListener('change', () => {
+  chrome.storage.local.set({ repoingLaunchLink: repoingLaunchInput.checked });
+});
+
 // ─── Interface: the "Vee" mascot toggle (default ON) ─────────────────────────
 const mascotInput = document.getElementById('mascotEnabled');
 chrome.storage.local.get('mascotEnabled', ({ mascotEnabled }) => {
