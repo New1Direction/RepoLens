@@ -60,6 +60,9 @@ Before uploading a new version:
 > • A library that remembers: every scan is saved in your browser. Search it, ask it questions, compare repos side by side, score them against your own rubric, and get a review queue for decisions that are due.
 > • Batch triage: paste a list of repos and scan them in one go.
 > • Right-click a supported repo link and choose "Scan with RepoLens".
+> • repo.ing fees on GitHub: when a repo has builder fees waiting on repo.ing, a
+> strip on its GitHub page shows the amount, with links to its market and claim
+> page. Turn it off in Options.
 >
 > BRING YOUR OWN MODEL
 > Connect Claude, ChatGPT, Gemini, Grok, OpenRouter, DeepSeek, Groq, Qwen, Kimi,
@@ -96,7 +99,10 @@ Before uploading a new version:
 > RepoLens evaluates open-source repositories and packages. When the user clicks
 > the toolbar icon on a GitHub, GitLab, npm, or PyPI page (or right-clicks a repo
 > link), it fetches the repo's public metadata and asks the AI provider the user
-> configured for a verdict, then shows and saves that analysis locally.
+> configured for a verdict, then shows and saves that analysis locally. On
+> GitHub repo pages it also shows whether the repo has builder fees waiting on
+> repo.ing (the developer's open source market), so maintainers see what their
+> repo has earned.
 
 **Remote code:** No. All JavaScript ships in the package; the CSP is
 `script-src 'self'`. `npm run package` rejects inline scripts and remote imports.
@@ -140,23 +146,24 @@ refresh, model catalogs when Options opens, and local runner health checks.
 Built-in provider hosts remain declared because scans run in a service worker
 after the originating user gesture; custom HTTPS origins are requested on Save.
 
-| Host                                                                                                                                 | Justification                                                                                                                                                                       |
-| ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `https://github.com/*` `https://gitlab.com/*` `https://www.npmjs.com/*` `https://pypi.org/*`                                         | The pages RepoLens analyses. A one-line content script marks the tab as a repo page so the icon lights up; it reads nothing else. PyPI also serves package JSON here.               |
-| `https://api.github.com/*` `https://registry.npmjs.org/*`                                                                            | Public repo and package metadata, README, and file tree for the scan, plus GitHub search for Discover.                                                                              |
-| `https://api.anthropic.com/*` `https://console.anthropic.com/*`                                                                      | Claude API calls, and the Claude sign-in token exchange.                                                                                                                            |
-| `https://api.openai.com/*` `https://auth.openai.com/*` `https://chatgpt.com/*`                                                       | OpenAI API calls, ChatGPT sign-in token exchange, and the Codex Responses endpoint used with a ChatGPT subscription.                                                                |
-| `https://generativelanguage.googleapis.com/*`                                                                                        | Google Gemini API calls and its model list.                                                                                                                                         |
-| `https://openrouter.ai/*`                                                                                                            | OpenRouter API calls, model catalog, and key exchange after sign-in.                                                                                                                |
-| `https://api.x.ai/*` `https://auth.x.ai/*` `https://cli-chat-proxy.grok.com/*`                                                       | xAI Grok API calls, Grok device sign-in, and the Grok subscription chat endpoint.                                                                                                   |
-| `https://inference-api.nousresearch.com/*`                                                                                           | Nous Research API calls and model list.                                                                                                                                             |
-| `https://api.deepseek.com/*` `https://api.groq.com/*` `https://integrate.api.nvidia.com/*`                                           | DeepSeek, Groq, and NVIDIA NIM API calls when the user connects them.                                                                                                               |
-| `https://api.moonshot.ai/*` `https://api.moonshot.cn/*` `https://api.kimi.com/*`                                                     | Kimi / Moonshot API calls (global, China, and Coding Plan endpoints).                                                                                                               |
-| `https://open.bigmodel.cn/*` `https://dashscope.aliyuncs.com/*` `https://api.xiaomimimo.com/*` `https://ark.cn-beijing.volces.com/*` | Zhipu GLM, Alibaba Qwen, Xiaomi MiMo, and Volcengine Ark API calls when the user connects them.                                                                                     |
-| `https://ollama.com/*`                                                                                                               | Ollama Cloud API calls.                                                                                                                                                             |
-| `https://api.minimax.io/*` `https://api.minimaxi.com/*`                                                                              | MiniMax API calls (global and China endpoints).                                                                                                                                     |
-| `http://localhost/*` `http://127.0.0.1/*`                                                                                            | Local Ollama, the optional local deeper-scan runner, and the ChatGPT sign-in loopback redirect (`localhost:1455`), which RepoLens reads to finish sign-in.                          |
-| `https://*/*` (optional)                                                                                                             | Requested at runtime when saving a custom model endpoint or importing from VelesDB, for the selected origin. HTTP is not allowed except for the explicitly declared loopback hosts. |
+| Host                                                                                                                                 | Justification                                                                                                                                                                                                                                                  |
+| ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `https://github.com/*` `https://gitlab.com/*` `https://www.npmjs.com/*` `https://pypi.org/*`                                         | The pages RepoLens analyses. A content script marks the tab as a repo page so the icon lights up, and on GitHub repo pages reads the repository name from the page to show the repo.ing fees strip; it reads nothing else. PyPI also serves package JSON here. |
+| `https://repo.ing/*`                                                                                                                 | Fetches repo.ing's public list of repos with builder fees waiting (no repo name, cookies, or user data sent), so the GitHub page strip can show this repo's amount. repo.ing is run by the RepoLens developer. Off in Options → repo.ing.                      |
+| `https://api.github.com/*` `https://registry.npmjs.org/*`                                                                            | Public repo and package metadata, README, and file tree for the scan, plus GitHub search for Discover.                                                                                                                                                         |
+| `https://api.anthropic.com/*` `https://console.anthropic.com/*`                                                                      | Claude API calls, and the Claude sign-in token exchange.                                                                                                                                                                                                       |
+| `https://api.openai.com/*` `https://auth.openai.com/*` `https://chatgpt.com/*`                                                       | OpenAI API calls, ChatGPT sign-in token exchange, and the Codex Responses endpoint used with a ChatGPT subscription.                                                                                                                                           |
+| `https://generativelanguage.googleapis.com/*`                                                                                        | Google Gemini API calls and its model list.                                                                                                                                                                                                                    |
+| `https://openrouter.ai/*`                                                                                                            | OpenRouter API calls, model catalog, and key exchange after sign-in.                                                                                                                                                                                           |
+| `https://api.x.ai/*` `https://auth.x.ai/*` `https://cli-chat-proxy.grok.com/*`                                                       | xAI Grok API calls, Grok device sign-in, and the Grok subscription chat endpoint.                                                                                                                                                                              |
+| `https://inference-api.nousresearch.com/*`                                                                                           | Nous Research API calls and model list.                                                                                                                                                                                                                        |
+| `https://api.deepseek.com/*` `https://api.groq.com/*` `https://integrate.api.nvidia.com/*`                                           | DeepSeek, Groq, and NVIDIA NIM API calls when the user connects them.                                                                                                                                                                                          |
+| `https://api.moonshot.ai/*` `https://api.moonshot.cn/*` `https://api.kimi.com/*`                                                     | Kimi / Moonshot API calls (global, China, and Coding Plan endpoints).                                                                                                                                                                                          |
+| `https://open.bigmodel.cn/*` `https://dashscope.aliyuncs.com/*` `https://api.xiaomimimo.com/*` `https://ark.cn-beijing.volces.com/*` | Zhipu GLM, Alibaba Qwen, Xiaomi MiMo, and Volcengine Ark API calls when the user connects them.                                                                                                                                                                |
+| `https://ollama.com/*`                                                                                                               | Ollama Cloud API calls.                                                                                                                                                                                                                                        |
+| `https://api.minimax.io/*` `https://api.minimaxi.com/*`                                                                              | MiniMax API calls (global and China endpoints).                                                                                                                                                                                                                |
+| `http://localhost/*` `http://127.0.0.1/*`                                                                                            | Local Ollama, the optional local deeper-scan runner, and the ChatGPT sign-in loopback redirect (`localhost:1455`), which RepoLens reads to finish sign-in.                                                                                                     |
+| `https://*/*` (optional)                                                                                                             | Requested at runtime when saving a custom model endpoint or importing from VelesDB, for the selected origin. HTTP is not allowed except for the explicitly declared loopback hosts.                                                                            |
 
 RepoLens does **not** request `tabs`, `webNavigation`, `history`, `scripting`,
 or `<all_urls>`. Host permissions still grant access to the listed sites; do not
@@ -220,10 +227,10 @@ Library → Clear → Confirm removes saved data; provider Disconnect removes cr
 These are **pending owner actions**, not completed acceptance or store approval:
 
 1. Run the build/smoke steps above on the exact upload. From the artifact directory,
-   verify `sha256sum -c repolens-v3.2.1.zip.sha256` (macOS: `shasum -a 256 -c repolens-v3.2.1.zip.sha256`).
+   verify `sha256sum -c repolens-v3.3.0.zip.sha256` (macOS: `shasum -a 256 -c repolens-v3.3.0.zip.sha256`).
    Complete one real scan and one actual provider authentication flow. Headless
    package smoke tests do not prove toolbar activation or third-party OAuth.
-2. Confirm version `3.2.1` exceeds any version previously uploaded to the same
+2. Confirm version `3.3.0` exceeds any version previously uploaded to the same
    store item, including drafts. Dashboard state is not available from Git.
    If it does not, bump all version sources, rebuild and revalidate first.
 3. Open https://chrome.google.com/webstore/devconsole/ using the publisher account.
@@ -231,10 +238,10 @@ These are **pending owner actions**, not completed acceptance or store approval:
    and any requested trader/account declarations yourself. No agent can accept
    these agreements or attest to your legal status for you.
 4. Create a new item (or update the existing RepoLens item) and upload only
-   `repolens-v3.2.1.zip`. Add section 2's copy, Developer Tools category, English,
+   `repolens-v3.3.0.zip`. Add section 2's copy, Developer Tools category, English,
    icon, small promo, and both screenshots in their numbered order.
 5. Set homepage, support, and privacy URLs above. Confirm the live privacy page
-   says **2026-10-14 / 3.2.1** and matches `PRIVACY.md`; wait for the normal Pages
+   says **2026-10-14 / 3.3.0** and matches `PRIVACY.md`; wait for the normal Pages
    deployment after shipping if needed. Do not submit with the older policy.
 6. Fill Privacy practices using section 3; personally review and accept the
    three Limited Use certifications. Add section 5 as reviewer instructions.

@@ -34,6 +34,7 @@ import {
   isTruncatedOllamaResponse,
 } from './providers.js';
 import { withRetry } from './retry.js';
+import { WAITING_URL, parseWaitingPage, feesFor, isFresh, isRepoName } from './repoing.js';
 import { categorizeError, rankErrors } from './errors.js';
 import {
   isTruncatedOpenRouterResponse,
@@ -289,7 +290,63 @@ chrome.runtime.onConnect.addListener((port) => {
   });
 });
 
+// ─── repo.ing builder fees strip ─────────────────────────────────────────────
+// One public page lists every repo with builder fees waiting. Fetch it at most every
+// 10 minutes, without cookies, and match the repo locally: repo.ing never learns which
+// repo you are looking at.
+const REPOING_CACHE_KEY = 'repoingWaiting';
+let repoingInFlight = null;
+
+async function repoingWaitingTable() {
+  const { [REPOING_CACHE_KEY]: cached } = await chrome.storage.session.get(REPOING_CACHE_KEY);
+  if (isFresh(cached)) return cached.table;
+  if (!repoingInFlight) {
+    repoingInFlight = (async () => {
+      const res = await fetch(WAITING_URL, {
+        credentials: 'omit',
+        redirect: 'error',
+        headers: { accept: 'text/html' },
+      });
+      if (!res.ok) throw new Error(`repo.ing ${res.status}`);
+      const table = parseWaitingPage(await res.text());
+      await chrome.storage.session.set({ [REPOING_CACHE_KEY]: { fetchedAt: Date.now(), table } });
+      return table;
+    })().finally(() => {
+      repoingInFlight = null;
+    });
+  }
+  try {
+    return await repoingInFlight;
+  } catch (err) {
+    if (cached?.table) return cached.table; // stale beats nothing
+    throw err;
+  }
+}
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  // The GitHub content script asks whether this repo has repo.ing builder fees waiting.
+  if (msg.type === 'REPOING_FEES') {
+    let fromGitHub = false;
+    try {
+      fromGitHub = new URL(sender.url || sender.tab?.url || '').origin === 'https://github.com';
+    } catch {
+      /* not a URL */
+    }
+    if (!fromGitHub || !isRepoName(msg.repo)) {
+      sendResponse({ ok: false });
+      return;
+    }
+    chrome.storage.local
+      .get(['repoingStrip', 'repoingLaunchLink'])
+      .then(async ({ repoingStrip, repoingLaunchLink }) => {
+        if (repoingStrip === false) return sendResponse({ ok: true, off: true });
+        const table = await repoingWaitingTable();
+        sendResponse({ ok: true, fees: feesFor(table, msg.repo), launchLink: repoingLaunchLink === true });
+      })
+      .catch(() => sendResponse({ ok: false }));
+    return true; // async sendResponse
+  }
+
   if (msg.type === 'REPO_PAGE' && sender.tab?.id) {
     chrome.action.setIcon({
       tabId: sender.tab.id,

@@ -19,6 +19,8 @@ export const SAFE_SETTING_KEYS = [
   'sktpgEnabled',
   'mascotEnabled',
   'animateIcon',
+  'repoingStrip',
+  'repoingLaunchLink',
   'partRouting',
   'anthropicModel',
   'googleModel',

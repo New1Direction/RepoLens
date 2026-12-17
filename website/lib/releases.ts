@@ -13,14 +13,21 @@ export type Release = {
 };
 
 export const LATEST: Release = {
-  version: '3.2.1',
-  theme: 'Store Submission Kit',
-  date: 'Oct 14, 2026',
+  version: '3.3.0',
+  theme: 'repo.ing fees on GitHub',
+  date: 'Dec 17, 2026',
   summary:
-    'HTTPS-only custom AI endpoints, complete local-library deletion, corrected privacy disclosures, real UI store screenshots, and stronger package checks. Store submission remains an owner action.',
+    'GitHub repo pages show repo.ing builder fees waiting, with links to the market and claim page. Fetched from a public list without cookies and matched in your browser.',
 };
 
 export const RELEASES: Release[] = [
+  {
+    version: '3.2.1',
+    theme: 'Store Submission Kit',
+    date: 'Oct 14, 2026',
+    summary:
+      'HTTPS-only custom AI endpoints, complete local-library deletion, corrected privacy disclosures, real UI store screenshots, and stronger package checks. Store submission remains an owner action.',
+  },
   {
     version: '3.2.0',
     theme: 'Store Ready',
